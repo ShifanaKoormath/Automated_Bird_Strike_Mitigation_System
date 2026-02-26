@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="refresh" content="2">
+<title>Airport Bird Monitoring Console</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+.header {
+    background: #1e293b;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #334155;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+.green { background: #22c55e; }
+.red { background: #ef4444; }
+
+.metric {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.large-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #38bdf8;
+}
+
+img {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #334155;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #334155;
+}
+
+th {
+    text-align: left;
+    color: #94a3b8;
+}
+
+.footer {
+    text-align: center;
+    padding: 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    AIRPORT WILDLIFE MONITORING SYSTEM — PROTOTYPE CONSOLE
+</div>
+
+
+<form method="POST" action="/trigger" style="margin-bottom:20px;">
+    <button style="
+        background:#ef4444;
+        color:white;
+        border:none;
+        padding:10px 20px;
+        font-size:14px;
+        border-radius:6px;
+        cursor:pointer;">
+        MANUAL TRIGGER
+    </button>
+</form>
+<div class="container">
+
+    <!-- System Status -->
+    <div class="card">
+        <div class="status-indicator">
+            <div class="dot green"></div>
+            <div>System Status: {{status}}</div>
+        </div>
+
+        <div class="metric">Motion Detected:
+            <strong>{{motion}}</strong>
+        </div>
+
+        <div class="metric">Bird Confirmed:
+            <strong>{{bird}}</strong>
+        </div>
+
+        <div class="metric">Last Detection:
+            <strong>{{last}}</strong>
+        </div>
+    </div>
+
+    <!-- Detection Counter -->
+    <div class="card">
+        <div>Total Confirmed Bird Detections</div>
+        <div class="large-number">{{count}}</div>
+    </div>
+
+    <!-- Live Capture -->
+    <div class="card">
+        <div style="margin-bottom:10px;">Live Surveillance Frame</div>
+        <img src="/static/last.jpg">
+    </div>
+
+    <!-- Logs -->
+    <div class="card">
+        <div style="margin-bottom:10px;">Recent Activity Logs</div>
+        <table>
+            <tr>
+                <th>Timestamp</th>
+                <th>Event</th>
+            </tr>
+            {% for row in logs %}
+            <tr>
+                <td>{{row[0]}}</td>
+                <td>{{row[1]}}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<div class="footer">
+    Edge-Based Bird Detection & Deterrence Prototype | Raspberry Pi Architecture
+</div>
+
+</body>
+</html>
