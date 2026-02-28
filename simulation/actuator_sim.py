@@ -9,7 +9,7 @@ def play_sound():
         if os.path.exists(SOUND_FILE):
             winsound.PlaySound(SOUND_FILE, winsound.SND_FILENAME)
         else:
-            winsound.Beep(2000, 500)  # fallback beep
+            winsound.Beep(2000, 500)
     except:
         pass
 

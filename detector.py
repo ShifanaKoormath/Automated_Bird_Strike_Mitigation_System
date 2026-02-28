@@ -9,8 +9,9 @@ CONF_THRESHOLD = 0.45
 
 def detect_bird(image_path):
     img = cv2.imread(image_path)
-    img = cv2.resize(img, (640, 480))
 
+    # Resize for faster inference
+    img = cv2.resize(img, (416, 416))
     results = model(img, verbose=False)[0]
 
     detected = False
