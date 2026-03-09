@@ -1,242 +1,251 @@
+# Automated Bird Strike Mitigation System – Radar Standalone Mode
+
+This branch implements a **standalone hardware prototype** where a **radar sensor detects motion and the system activates deterrents automatically**.
+It removes camera and AI detection requirements so the system runs **reliably on Raspberry Pi hardware**.
+
+The system demonstrates an **airport bird strike mitigation concept** using motion detection, deterrent activation, and a monitoring dashboard.
 
 ---
 
-# Automated Bird Strike Mitigation System
+# System Architecture
 
-A prototype system designed to **detect birds near airport runways and automatically activate deterrent mechanisms** to reduce the risk of bird strikes during aircraft operations.
-
-This project combines **computer vision, machine learning, and embedded hardware** to create a real-time bird monitoring and deterrence system.
-
----
-
-# Project Overview
-
-Bird strikes are a major safety concern in aviation. This system demonstrates how **AI-based detection and automated deterrence mechanisms** can help reduce wildlife hazards near airport runways.
-
-The system works by:
+Radar detects motion in the protected zone.
 
 ```
-Radar Motion Detection
-        ↓
-Camera Image Capture
-        ↓
-Machine Learning Bird Detection
-        ↓
-Deterrent Activation (LED + Sound)
-        ↓
-Event Logging & Dashboard Monitoring
+Radar Sensor
+     ↓
+Raspberry Pi
+     ↓
+Motion Detected
+     ↓
+Bird Assumed
+     ↓
+Activate Deterrent
+     ↓
+LED + Sound Alert
+     ↓
+Dashboard Log
 ```
 
-The project supports **two operating modes**:
-
-* **Simulation Mode** – runs entirely on a laptop for development and demonstration.
-* **Hardware Mode** – integrates with Raspberry Pi and real sensors.
+This mode ensures the system functions **without camera or heavy AI models**, making it suitable for **embedded deployment and demonstration**.
 
 ---
 
-# Repository Branch Structure
+# Features
 
-This repository uses **two branches** for different stages of the project.
-
-## `main` branch — Simulation Mode (Stable)
-
-The `main` branch contains the **fully working simulation version** of the system.
-
-Features:
-
-* Laptop webcam image capture
-* Machine learning bird detection
+* Radar based motion detection
+* Automatic deterrent activation
+* LED visual warning system
+* Sound deterrent system
 * Web dashboard monitoring
-* Sound alert simulation
-* No hardware required
-
-This branch is the **safest version for testing and demonstration without hardware**.
-
----
-
-## `hardware-mode` branch — Hardware Integration
-
-The `hardware-mode` branch contains the **full Raspberry Pi hardware implementation**.
-
-Additional features:
-
-* Radar motion detection
-* Raspberry Pi camera integration
-* GPIO-controlled LEDs
-* Speaker deterrent system
-* Embedded deployment support
-
-This branch also retains **simulation capability**, allowing fallback testing if hardware fails.
-
----
-
-# Switching Between Branches
-
-To use the simulation version:
-
-```
-git clone https://github.com/ShifanaKoormath/Automated_Bird_Strike_Mitigation_System.git
-cd Automated_Bird_Strike_Mitigation_System
-git checkout main
-```
-
-To use the hardware-enabled version:
-
-```
-git checkout hardware-mode
-```
-
----
-
-# Project Structure
-
-```
-Automated_Bird_Strike_Mitigation_System
-
-hardware/
-    README.md
-    camera_pi.py
-    radar_gpio.py
-    actuator_gpio.py
-
-simulation/
-    README.md
-    camera_sim.py
-    radar_sim.py
-    actuator_sim.py
-
-templates/
-    index.html
-
-static/
-    last.jpg
-
-logs/
-    logs.csv
-
-app.py
-config.py
-detector.py
-deterrent.wav
-README.md
-```
-
----
-
-# Machine Learning Model
-
-The project uses a pretrained object detection model from **Ultralytics YOLOv8**.
-
-Model used:
-
-```
-YOLOv8 Nano (yolov8n.pt)
-```
-
-The model is trained using the **COCO Dataset 2017**, which includes labeled images for 80 object classes including birds.
-
-The nano model was selected because it:
-
-* Runs efficiently on embedded devices
-* Supports real-time inference
-* Maintains good detection accuracy
-
----
-
-# Running the Project
-
-## Simulation Mode
-
-Recommended for development and testing.
-
-```
-git checkout main
-python app.py
-```
-
-Open the dashboard:
-
-```
-http://localhost:5000
-```
-
-Detailed instructions are available in:
-
-```
-simulation/README.md
-```
-
----
-
-## Hardware Mode
-
-Used for running the system on Raspberry Pi with sensors.
-
-```
-git checkout hardware-mode
-python3 app.py
-```
-
-Access dashboard:
-
-```
-http://<raspberry_pi_ip>:5000
-```
-
-Detailed instructions are available in:
-
-```
-hardware/README.md
-```
+* Event logging
+* Manual trigger for testing
+* Fully standalone hardware operation
 
 ---
 
 # Hardware Components
 
-* Raspberry Pi 3 Model B
-* Raspberry Pi Camera Module
-* mmWave Radar Motion Sensor
-* PAM8403 Audio Amplifier
-* 3W Speaker
-* Green LED (System Status)
-* Red LED (Bird Detection Alert)
-* Breadboard and jumper wires
-* 220Ω resistors
-* 5V / 3A power supply
+| Component              | Purpose                 |
+| ---------------------- | ----------------------- |
+| Raspberry Pi 5         | Main controller         |
+| Microwave Radar Sensor | Motion detection        |
+| Red LED                | Bird alert indicator    |
+| Green LED              | System status indicator |
+| PAM8403 Amplifier      | Audio driver            |
+| Speaker                | Bird deterrent sound    |
+| Resistors (220Ω)       | LED protection          |
 
 ---
 
-# Hardware Testing
+# Hardware Wiring
 
-Before running hardware mode, verify all components using the hardware test scripts available in:
+## Radar Sensor
 
-```
-https://github.com/ShifanaKoormath/bird-strike-hardware-tests
-```
-
-These tests confirm:
-
-* Camera functionality
-* Radar motion detection
-* LED GPIO control
-* Speaker output
+| Radar Pin | Raspberry Pi |
+| --------- | ------------ |
+| VCC       | 5V           |
+| GND       | GND          |
+| OUT       | GPIO23       |
 
 ---
 
-# Future Improvements
+## LEDs
 
-Possible enhancements include:
+| LED       | GPIO   |
+| --------- | ------ |
+| Green LED | GPIO17 |
+| Red LED   | GPIO27 |
 
-* Multi-camera monitoring system
-* Edge AI optimization
-* Drone-based bird deterrence
-* Ultrasonic deterrent systems
-* Cloud-based wildlife monitoring dashboard
+Each LED must use a **220Ω resistor**.
+
+---
+
+## Speaker
+
+```
+Raspberry Pi Audio Jack
+        ↓
+PAM8403 Amplifier
+        ↓
+Speaker
+```
+
+---
+
+# Software Requirements
+
+Install required Python packages:
+
+```
+pip3 install flask RPi.GPIO --break-system-packages
+```
+
+Ensure the deterrent sound file exists:
+
+```
+deterrent.wav
+```
+
+---
+
+# Running the System
+
+Navigate to the project directory:
+
+```
+cd Automated_Bird_Strike_Mitigation_System
+```
+
+Start the system:
+
+```
+python3 app.py
+```
+
+The server will start:
+
+```
+http://0.0.0.0:5000
+```
+
+---
+
+# Access the Dashboard
+
+Open a browser and visit:
+
+```
+http://<raspberry_pi_ip>:5000
+```
+
+Example:
+
+```
+http://192.168.1.10:5000
+```
+
+---
+
+# System Operation
+
+When radar detects motion:
+
+1. Radar sensor triggers GPIO input
+2. System logs motion detection
+3. Bird presence is assumed
+4. Red LED turns ON
+5. Deterrent sound plays
+6. Event appears on dashboard
+
+Example log:
+
+```
+2026-03-09 19:12:03  Radar Motion Detected
+2026-03-09 19:12:03  Bird Assumed - Deterrent Activated
+```
+
+---
+
+# Dashboard Information
+
+The dashboard displays:
+
+| Field           | Description            |
+| --------------- | ---------------------- |
+| System Status   | Current system state   |
+| Motion          | Motion detection state |
+| Bird            | Bird presence state    |
+| Detection Count | Total triggers         |
+| Last Detection  | Last event timestamp   |
+| Logs            | Recent system events   |
+
+---
+
+# Project Modes
+
+The repository supports multiple development modes.
+
+### Simulation Mode
+
+AI detection using test images or webcam.
+
+### Hardware Mode
+
+Full system with camera and AI detection.
+
+### Radar Standalone Mode
+
+Motion-based deterrent activation without camera or AI.
+
+This branch implements **Radar Standalone Mode**.
+
+---
+
+# Folder Structure
+
+```
+Automated_Bird_Strike_Mitigation_System
+│
+├── app.py
+├── config.py
+├── detector.py
+├── deterrent.wav
+│
+├── hardware
+│   ├── actuator_gpio.py
+│   └── radar_gpio.py
+│
+├── simulation
+│
+├── templates
+│
+├── static
+│
+└── logs
+```
+
+---
+
+# Demonstration Workflow
+
+1. System boots on Raspberry Pi
+2. Green LED indicates active system
+3. Radar detects motion
+4. Red LED activates
+5. Sound deterrent plays
+6. Dashboard logs the event
+
+---
+
+# Notes
+
+* Radar sensor may trigger multiple times; a cooldown mechanism is implemented.
+* Raspberry Pi 5 is recommended for stable operation.
+* Camera and AI modules are optional and used in other branches.
 
 ---
 
 # License
 
-This project is developed for **educational and research purposes**.
-
----
+Educational project prototype for demonstration of wildlife hazard mitigation systems.

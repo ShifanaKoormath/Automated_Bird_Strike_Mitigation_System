@@ -6,19 +6,16 @@ from datetime import datetime
 import os
 
 from config import COOLDOWN, MODE
-from detector import detect_bird
 
 
 # ================= MODE BASED IMPORTS =================
 
 if MODE == "SIMULATION":
 
-    from simulation.camera_sim import camera_stream
     from simulation.actuator_sim import deterrent_on, deterrent_off
 
 else:
 
-    from hardware.camera_pi import capture_image
     from hardware.actuator_gpio import deterrent_on, deterrent_off
     from hardware.radar_gpio import wait_for_motion
 
@@ -80,60 +77,23 @@ def run_detection(trigger_type="AUTO"):
 
     motion_status = "YES"
 
-    log_event(f"Scan Triggered ({trigger_type})")
+    log_event(f"Motion Detected ({trigger_type})")
 
-    # ================= CAMERA CAPTURE =================
+    # ================= ASSUME BIRD =================
 
-    if MODE == "SIMULATION":
+    bird_status = "YES"
 
-        success = camera_stream.capture_image("static/last.jpg")
+    detection_count += 1
 
-    else:
+    last_detection = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        success = capture_image("static/last.jpg")
+    log_event("Bird Assumed - Deterrent Activated")
 
-    if not success:
+    deterrent_on()
 
-        log_event("Camera Capture Failed")
+    time.sleep(COOLDOWN)
 
-        motion_status = "NO"
-        cooldown_active = False
-
-        return
-
-    # ================= BIRD DETECTION =================
-
-    detected = False
-
-    for _ in range(3):
-
-        if detect_bird("static/last.jpg"):
-
-            detected = True
-            break
-
-
-    if detected:
-
-        bird_status = "YES"
-
-        detection_count += 1
-
-        last_detection = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-        log_event("Bird Detected - Deterrent Activated")
-
-        deterrent_on()
-
-        time.sleep(COOLDOWN)
-
-        deterrent_off()
-
-    else:
-
-        bird_status = "NO"
-
-        log_event("No Bird Detected")
+    deterrent_off()
 
     motion_status = "NO"
 
@@ -146,15 +106,23 @@ def run_detection(trigger_type="AUTO"):
 
 def radar_loop():
 
+    last_trigger = 0
+    radar_cooldown = 5   # seconds between triggers
+
     while True:
 
         wait_for_motion()
 
-        run_detection("RADAR")
+        current_time = time.time()
 
-        time.sleep(1)
+        if current_time - last_trigger > radar_cooldown:
 
+            log_event("Radar Motion Detected")
+            run_detection("RADAR")
 
+            last_trigger = current_time
+
+        time.sleep(0.5)
 # ================= DASHBOARD ROUTES =================
 
 @app.route("/")
